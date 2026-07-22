@@ -1,7 +1,7 @@
 // react custom hook file
 
 import { useCallback, useState } from 'react'
-import { Alert } from 'react-native'
+import Toast from 'react-native-toast-message'
 import { API_URL } from '../constants/api'
 
 // const API_URL = "https://wallet-api-cxqp.onrender.com/api";
@@ -63,10 +63,18 @@ export const useTransactions = (userId) => {
 
       // Refresh data after deletion
       loadData()
-      Alert.alert('Success', 'Transaction deleted successfully')
+      Toast.show({
+        type: 'success',
+        text1: 'Transacción eliminada',
+        text2: 'El movimiento se borró correctamente.',
+      })
     } catch (error) {
       console.error('Error deleting transaction:', error)
-      Alert.alert('Error', error.message)
+      Toast.show({
+        type: 'error',
+        text1: 'No se pudo eliminar',
+        text2: error.message,
+      })
     }
   }
 

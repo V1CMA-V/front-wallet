@@ -6,7 +6,6 @@ import { useRouter } from 'expo-router'
 import { useState } from 'react'
 import {
   ActivityIndicator,
-  Alert,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -15,6 +14,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native'
+import Toast from 'react-native-toast-message'
 import { styles } from '../../assets/styles/create.styles'
 
 type IconName = keyof typeof Ionicons.glyphMap
@@ -42,15 +42,27 @@ export default function CreateScreen() {
   const handleCreate = async () => {
     // validations
     if (!title.trim()) {
-      Alert.alert('Error', 'Please enter a transaction title')
+      Toast.show({
+        type: 'info',
+        text1: 'Falta el título',
+        text2: 'Escribe un nombre para la transacción.',
+      })
       return
     }
     if (!amount || isNaN(parseFloat(amount)) || parseFloat(amount) <= 0) {
-      Alert.alert('Error', 'Please enter a valid amount')
+      Toast.show({
+        type: 'info',
+        text1: 'Monto no válido',
+        text2: 'Ingresa una cantidad mayor a 0.',
+      })
       return
     }
     if (!selectedCategory) {
-      Alert.alert('Error', 'Please select a category')
+      Toast.show({
+        type: 'info',
+        text1: 'Falta la categoría',
+        text2: 'Selecciona una categoría para continuar.',
+      })
       return
     }
 
@@ -79,12 +91,20 @@ export default function CreateScreen() {
         throw new Error(errorData.error || 'Failed to create transaction')
       }
 
-      Alert.alert('Success', 'Transaction created successfully')
+      Toast.show({
+        type: 'success',
+        text1: 'Transacción agregada',
+        text2: 'Tu movimiento se guardó correctamente.',
+      })
       router.back()
     } catch (error) {
       const message =
-        error instanceof Error ? error.message : 'Failed to create transaction'
-      Alert.alert('Error', message)
+        error instanceof Error ? error.message : 'No se pudo crear la transacción'
+      Toast.show({
+        type: 'error',
+        text1: 'Algo salió mal',
+        text2: message,
+      })
       console.error('Error creating transaction:', error)
     } finally {
       setIsLoading(false)

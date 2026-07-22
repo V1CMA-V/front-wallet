@@ -1,6 +1,8 @@
 import { Stack } from 'expo-router'
 import { KeyboardProvider } from 'react-native-keyboard-controller'
+import Toast from 'react-native-toast-message'
 import SafeScreen from '../components/SafeScreen'
+import { toastConfig } from '../components/toastConfig'
 
 import { ClerkProvider } from '@clerk/expo'
 import { tokenCache } from '@clerk/expo/token-cache'
@@ -19,6 +21,7 @@ export default function RootLayout() {
           <Stack screenOptions={{ headerShown: false }} />
         </SafeScreen>
       </KeyboardProvider>
+      <Toast config={toastConfig} topOffset={60} />
     </ClerkProvider>
   )
 }

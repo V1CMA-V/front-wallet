@@ -1,4 +1,5 @@
 import { BalanceCard } from '@/components/BalanceCard'
+import { ConfirmModal } from '@/components/ConfirmModal'
 import NoTransactionsFound from '@/components/NoTransactionsFound'
 import PageLoader from '@/components/PageLoader'
 import { SignOutButton } from '@/components/SignOutButton'
@@ -9,7 +10,6 @@ import { Ionicons } from '@expo/vector-icons'
 import { useFocusEffect, useRouter } from 'expo-router'
 import { useCallback, useState } from 'react'
 import {
-  Alert,
   FlatList,
   Image,
   RefreshControl,
@@ -23,6 +23,7 @@ export default function Page() {
   const { user } = useUser()
   const router = useRouter()
   const [refreshing, setRefreshing] = useState(false)
+  const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null)
 
   const { transactions, summary, isLoading, loadData, deleteTransaction } =
     useTransactions(user?.id)
@@ -42,18 +43,12 @@ export default function Page() {
   )
 
   const handleDelete = (id: string) => {
-    Alert.alert(
-      'Delete Transaction',
-      'Are you sure you want to delete this transaction?',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Delete',
-          style: 'destructive',
-          onPress: () => deleteTransaction(id),
-        },
-      ],
-    )
+    setPendingDeleteId(id)
+  }
+
+  const confirmDelete = () => {
+    if (pendingDeleteId) deleteTransaction(pendingDeleteId)
+    setPendingDeleteId(null)
   }
 
   if (isLoading && !refreshing) return <PageLoader />
@@ -110,6 +105,17 @@ export default function Page() {
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }
+      />
+
+      <ConfirmModal
+        visible={pendingDeleteId !== null}
+        title="Eliminar transacción"
+        message="¿Seguro que quieres eliminar este movimiento? Esta acción no se puede deshacer."
+        icon="trash-outline"
+        confirmText="Eliminar"
+        cancelText="Cancelar"
+        onConfirm={confirmDelete}
+        onCancel={() => setPendingDeleteId(null)}
       />
     </View>
   )
