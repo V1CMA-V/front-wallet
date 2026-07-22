@@ -1,10 +1,21 @@
+import { useTransactions } from '@/hooks/useTransactions'
 import { Show, useClerk, useUser } from '@clerk/expo'
 import { Link } from 'expo-router'
+import { useEffect } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 
 export default function Page() {
   const { user } = useUser()
   const { signOut } = useClerk()
+
+  const { transactions, summary, isLoading, loadData, deleteTransaction } = useTransactions(user?.id)
+
+  useEffect(() => {
+    loadData()
+  }, [loadData])
+
+  console.log('Transactions:', transactions)
+  console.log('Summary:', summary)
 
   return (
     <View style={styles.container}>
