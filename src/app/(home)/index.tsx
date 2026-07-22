@@ -1,3 +1,4 @@
+import PageLoader from '@/components/PageLoader'
 import { useTransactions } from '@/hooks/useTransactions'
 import { Show, useClerk, useUser } from '@clerk/expo'
 import { Link } from 'expo-router'
@@ -8,7 +9,8 @@ export default function Page() {
   const { user } = useUser()
   const { signOut } = useClerk()
 
-  const { transactions, summary, isLoading, loadData, deleteTransaction } = useTransactions(user?.id)
+  const { transactions, summary, isLoading, loadData, deleteTransaction } =
+    useTransactions(user?.id)
 
   useEffect(() => {
     loadData()
@@ -16,6 +18,8 @@ export default function Page() {
 
   console.log('Transactions:', transactions)
   console.log('Summary:', summary)
+
+  if (isLoading) return <PageLoader />
 
   return (
     <View style={styles.container}>
@@ -29,7 +33,10 @@ export default function Page() {
         </Link>
       </Show>
       <Show when="signed-in">
-        <Text>Hello {user?.id}</Text>
+        <Text>Hello {user?.emailAddresses[0]?.emailAddress}</Text>
+        <Text>Balance: {summary?.balance}</Text>
+        <Text>Income: {summary?.income}</Text>
+        <Text>Expenses: {summary?.expenses}</Text>
         <Pressable style={styles.button} onPress={() => signOut()}>
           <Text style={styles.buttonText}>Sign out</Text>
         </Pressable>

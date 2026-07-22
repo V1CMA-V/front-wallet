@@ -38,7 +38,10 @@ export const useTransactions = (userId) => {
   }, [userId])
 
   const loadData = useCallback(async () => {
-    if (!userId) return
+    if (!userId) {
+      setIsLoading(false)
+      return
+    }
 
     setIsLoading(true)
     try {
